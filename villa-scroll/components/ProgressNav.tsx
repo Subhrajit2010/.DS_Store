@@ -55,10 +55,10 @@ export default function ProgressNav({
   return (
     <aside
       aria-label="Room progress navigation"
-      className="pointer-events-none fixed right-1.5 top-[44%] z-30 flex -translate-y-1/2 items-center gap-4 sm:right-5 sm:top-1/2"
+      className="pointer-events-none fixed right-2 top-[48%] z-30 flex -translate-y-1/2 items-center gap-2.5 sm:right-5 sm:top-1/2 sm:gap-4"
     >
-      {/* Room quick-jump dots & labels */}
-      <div className="hidden flex-col items-end gap-3 md:flex">
+      {/* Room quick-jump dots & active label (same on both phone & desktop) */}
+      <div className="flex flex-col items-end gap-2.5 sm:gap-3">
         {INTERIOR_CHAPTERS.map((chapter) => {
           const isActive = chapter.id === activeChapterId;
 
@@ -69,10 +69,10 @@ export default function ProgressNav({
               onClick={() => onNavigate?.(chapter)}
               aria-label={`Scroll to ${chapter.title}`}
               aria-current={isActive ? "location" : undefined}
-              className="pointer-events-auto group flex items-center gap-3 py-1 focus:outline-none"
+              className="pointer-events-auto group flex items-center gap-2 py-0.5 focus:outline-none sm:gap-3 sm:py-1"
             >
               <span
-                className={`text-[9px] uppercase tracking-[0.26em] transition-all duration-300 ${
+                className={`text-[8px] uppercase tracking-[0.22em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)] transition-all duration-300 sm:text-[9px] sm:tracking-[0.26em] ${
                   isActive
                     ? "translate-x-0 text-white opacity-100"
                     : "translate-x-1 text-white/60 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
@@ -81,12 +81,12 @@ export default function ProgressNav({
                 {chapter.title}
               </span>
 
-              <span className="flex h-3 w-6 items-center justify-end">
+              <span className="flex h-3 w-5 items-center justify-end sm:w-6">
                 <span
                   className={`block rounded-full transition-all duration-500 ease-out ${
                     isActive
-                      ? "h-px w-6 bg-amber-100 shadow-[0_0_10px_rgba(253,230,138,0.85)]"
-                      : "h-1 w-1 bg-white/35 group-hover:w-3.5 group-hover:bg-white/80"
+                      ? "h-px w-5 bg-amber-100 shadow-[0_0_10px_rgba(253,230,138,0.85)] sm:w-6"
+                      : "h-1 w-1 bg-white/45 group-hover:w-3.5 group-hover:bg-white/80"
                   }`}
                 />
               </span>
@@ -108,7 +108,7 @@ export default function ProgressNav({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="pointer-events-auto group relative flex h-32 w-6 cursor-pointer touch-none items-center justify-center sm:h-56 sm:w-5"
+        className="pointer-events-auto group relative flex h-40 w-5 cursor-pointer touch-none items-center justify-center sm:h-56"
       >
         {/* Ultra-thin track */}
         <div className="relative h-full w-[2px] overflow-hidden rounded-full bg-white/15 backdrop-blur-sm transition-[width] duration-300 group-hover:w-[3px]">
