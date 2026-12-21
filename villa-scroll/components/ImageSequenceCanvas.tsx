@@ -35,6 +35,8 @@ export interface ImageSequenceCanvasProps {
   fit?: "cover" | "contain";
   /** Optional className applied to the outer container. */
   className?: string;
+  /** Whether to show the fullscreen loading percentage overlay. Defaults to true. */
+  showPreloader?: boolean;
   /** Called once the initial preload batch has finished loading. */
   onReady?: () => void;
 }
@@ -92,7 +94,10 @@ function drawImageFitted(
   const offsetX = (canvasWidth - drawWidth) * 0.5;
   const offsetY = (canvasHeight - drawHeight) * 0.5;
 
-  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  if (fit !== "cover") {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+  }
   ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
 }
 
@@ -110,13 +115,20 @@ export const ImageSequenceCanvas = forwardRef<
     frameIndex = 0,
     fit = "cover",
     className = "",
+    showPreloader = true,
     onReady,
   },
   ref
 ) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const framesRef = useRef<(HTMLImageElement | null)[]>([]);
   const currentFrameRef = useRef<number>(frameIndex);
+  const lastDrawnRef = useRef<{
+    img: HTMLImageElement;
+    width: number;
+    height: number;
+  } | null>(null);
   const loadedCountRef = useRef<number>(0);
   const onReadyRef = useRef(onReady);
 
@@ -133,7 +145,14 @@ export const ImageSequenceCanvas = forwardRef<
     (index: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const ctx = canvas.getContext("2d");
+      let ctx = ctxRef.current;
+      if (!ctx) {
+        ctx = canvas.getContext("2d", {
+          alpha: false,
+          desynchronized: true,
+        });
+        ctxRef.current = ctx;
+      }
       if (!ctx) return;
 
       const clamped = Math.max(0, Math.min(totalFrames - 1, Math.round(index)));
@@ -157,7 +176,23 @@ export const ImageSequenceCanvas = forwardRef<
       }
 
       if (!img) return;
+
+      const lastDrawn = lastDrawnRef.current;
+      if (
+        lastDrawn &&
+        lastDrawn.img === img &&
+        lastDrawn.width === canvas.width &&
+        lastDrawn.height === canvas.height
+      ) {
+        return;
+      }
+
       drawImageFitted(ctx, img, canvas.width, canvas.height, fit);
+      lastDrawnRef.current = {
+        img,
+        width: canvas.width,
+        height: canvas.height,
+      };
     },
     [fit, totalFrames]
   );
@@ -183,13 +218,14 @@ export const ImageSequenceCanvas = forwardRef<
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const nextWidth = Math.max(1, Math.round(rect.width * dpr));
       const nextHeight = Math.max(1, Math.round(rect.height * dpr));
 
       if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
         canvas.width = nextWidth;
         canvas.height = nextHeight;
+        lastDrawnRef.current = null;
       }
       drawFrame(currentFrameRef.current);
     };
@@ -263,25 +299,24 @@ export const ImageSequenceCanvas = forwardRef<
         );
       });
 
-    const loadRange = async (
-      start: number,
-      end: number,
+    const loadIndices = async (
+      indices: number[],
       concurrency: number,
       onEachSettled?: (completed: number, total: number) => void
     ) => {
-      const count = end - start;
+      const count = indices.length;
       if (count <= 0) return;
 
-      let nextIndex = start;
+      let cursor = 0;
       let completed = 0;
 
       const worker = async () => {
         while (!cancelled) {
-          const current = nextIndex;
-          if (current >= end) return;
-          nextIndex += 1;
+          const current = cursor;
+          if (current >= count) return;
+          cursor += 1;
 
-          await loadSingleFrame(current);
+          await loadSingleFrame(indices[current]);
           completed += 1;
           onEachSettled?.(completed, count);
         }
@@ -293,10 +328,18 @@ export const ImageSequenceCanvas = forwardRef<
 
     const run = async () => {
       // Phase 1: Preload initial frames and update loading percentage.
-      await loadRange(0, targetPreload, PRELOAD_CONCURRENCY, (done, total) => {
-        if (cancelled) return;
-        setProgress(Math.round((done / total) * 100));
-      });
+      const initialIndices = Array.from(
+        { length: targetPreload },
+        (_, i) => i
+      );
+      await loadIndices(
+        initialIndices,
+        PRELOAD_CONCURRENCY,
+        (done, total) => {
+          if (cancelled) return;
+          setProgress(Math.round((done / total) * 100));
+        }
+      );
 
       if (cancelled) return;
 
@@ -313,16 +356,35 @@ export const ImageSequenceCanvas = forwardRef<
       setIsReady(true);
       onReadyRef.current?.();
 
-      // Phase 2: Fetch and cache remaining frames in the background without blocking UI.
+      // Phase 2: Fast sparse skeleton pass first (including final frame_0960) so the
+      // opening intro always reaches the Garden finale even on phone Wi-Fi, then fill gaps.
       if (targetPreload < totalFrames) {
-        const startBackground = () => {
-          void loadRange(targetPreload, totalFrames, BACKGROUND_CONCURRENCY);
+        const startBackground = async () => {
+          const skeletonIndices: number[] = [];
+          const remainingIndices: number[] = [];
+          const skeletonStep = 8;
+
+          for (let i = targetPreload; i < totalFrames; i++) {
+            const isSkeleton =
+              i === totalFrames - 1 || (i - targetPreload) % skeletonStep === 0;
+            if (isSkeleton) {
+              skeletonIndices.push(i);
+            } else {
+              remainingIndices.push(i);
+            }
+          }
+
+          await loadIndices(skeletonIndices, PRELOAD_CONCURRENCY);
+          if (cancelled) return;
+          await loadIndices(remainingIndices, BACKGROUND_CONCURRENCY);
         };
 
         if (typeof window.requestIdleCallback === "function") {
-          window.requestIdleCallback(startBackground, { timeout: 500 });
+          window.requestIdleCallback(() => void startBackground(), {
+            timeout: 300,
+          });
         } else {
-          setTimeout(startBackground, 0);
+          setTimeout(() => void startBackground(), 0);
         }
       }
     };
@@ -351,7 +413,7 @@ export const ImageSequenceCanvas = forwardRef<
 
   return (
     <div
-      className={`relative h-screen w-full overflow-hidden bg-black ${className}`}
+      className={`relative h-[100dvh] w-full overflow-hidden bg-black ${className}`}
     >
       <canvas
         ref={canvasRef}
@@ -359,26 +421,57 @@ export const ImageSequenceCanvas = forwardRef<
         aria-label="Image sequence canvas"
       />
 
-      {showOverlay && (
+      {showPreloader && showOverlay && (
         <div
           role="status"
           aria-live="polite"
           aria-label={`Loading frames: ${progress}%`}
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white transition-opacity duration-500 ${
+          className={`fixed inset-0 z-[55] flex flex-col items-center justify-center bg-[#050505] text-white transition-opacity duration-700 ease-out ${
             isReady ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
         >
-          <span className="font-mono text-5xl font-light tracking-tight tabular-nums sm:text-6xl">
-            {progress}%
+          {/* Editorial brand mark during preload */}
+          <div className="mb-10 flex items-center gap-3 opacity-85">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              className="text-amber-100/90"
+              aria-hidden="true"
+            >
+              <rect
+                x="2.5"
+                y="2.5"
+                width="19"
+                height="19"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <path
+                d="M2.5 14.5H15.5V21.5"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <circle cx="17.5" cy="7.5" r="1.5" fill="currentColor" />
+            </svg>
+            <span className="text-[11px] font-medium tracking-[0.28em] text-white/90">
+              DreamHOMES
+            </span>
+          </div>
+
+          <span className="font-mono text-5xl font-extralight tracking-tight text-white tabular-nums sm:text-6xl">
+            {progress}
+            <span className="ml-1 text-xl text-amber-100/60 sm:text-2xl">%</span>
           </span>
-          <div className="mt-6 h-px w-48 overflow-hidden bg-white/15">
+          <div className="mt-7 h-px w-52 overflow-hidden bg-white/12">
             <div
-              className="h-full bg-white transition-[width] duration-150 ease-out"
+              className="h-full bg-gradient-to-r from-amber-200/70 via-amber-100 to-white shadow-[0_0_12px_rgba(253,230,138,0.65)] transition-[width] duration-150 ease-out"
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="mt-4 text-xs uppercase tracking-[0.25em] text-white/50">
-            {loadError ? loadError : "Loading sequence"}
+          <p className="mt-5 text-[10px] uppercase tracking-[0.34em] text-white/45">
+            {loadError ? loadError : "Preparing residence"}
           </p>
         </div>
       )}
