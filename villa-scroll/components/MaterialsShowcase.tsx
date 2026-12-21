@@ -86,7 +86,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Low-sheen honed · Spa wet-grade",
     location: "Bathroom Spa & Soaking Zone",
     roomId: "bathroom",
-    image: "/materials/nero-marquina-tile.jpg",
+    image: "/materials/nero-marquina-marble-v2.jpg",
   },
   {
     id: "basalt-deck-paver",
