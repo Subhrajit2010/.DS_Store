@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type InteriorChapter } from "./InteriorOverlays";
 import CuratedSpacesShowcase from "./CuratedSpacesShowcase";
+import MaterialsShowcase from "./MaterialsShowcase";
 
 export interface PropertyDetailsProps {
   onSelectRoom?: (chapter: InteriorChapter) => void;
@@ -303,6 +304,9 @@ export default function PropertyDetails({
           ))}
         </div>
       </section>
+
+      {/* Section 3.5: Materials & Tiles Palette (every tile named with location) */}
+      <MaterialsShowcase onSelectRoom={onSelectRoom} />
 
       {/* Section 4: Private Enquiry Form (custom glass validation + confirmation modal) */}
       <section
