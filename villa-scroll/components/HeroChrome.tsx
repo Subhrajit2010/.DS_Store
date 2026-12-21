@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { INTERIOR_CHAPTERS, type InteriorChapter } from "./InteriorOverlays";
+import AmbientSoundToggle from "./AmbientSoundToggle";
 
 export interface HeroChromeProps {
   isScrolled?: boolean;
@@ -93,8 +94,9 @@ export function HeroChrome({
         </span>
       </button>
 
-      {/* Right Controls: Spaces Dropdown + Enquire */}
-      <div className="pointer-events-auto flex items-center gap-2.5 sm:gap-3">
+      {/* Right Controls: Ambient Sound + Spaces Dropdown + Enquire */}
+      <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
+        <AmbientSoundToggle />
         <div ref={dropdownRef} className="relative">
           <button
             type="button"
