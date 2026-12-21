@@ -4,6 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { type InteriorChapter } from "./InteriorOverlays";
 import CuratedSpacesShowcase from "./CuratedSpacesShowcase";
 import MaterialsShowcase from "./MaterialsShowcase";
+import {
+  DayToDuskAtmosphere,
+  FloorPlanGuide,
+  LocationAndLifestyle,
+  ResidenceFAQ,
+} from "./EditorialSections";
 
 export interface PropertyDetailsProps {
   onSelectRoom?: (chapter: InteriorChapter) => void;
@@ -263,6 +269,9 @@ export default function PropertyDetails({
         onScrollShift={onScrollShift}
       />
 
+      {/* Section 2.5: Interactive Floor-by-Floor Breakdown */}
+      <FloorPlanGuide onSelectRoom={onSelectRoom} />
+
       {/* Section 3: Architectural Specifications */}
       <section className="mx-auto max-w-6xl border-t border-white/10 px-6 py-20 sm:px-10 sm:py-24">
         <div className="flex items-center gap-3">
@@ -307,6 +316,15 @@ export default function PropertyDetails({
 
       {/* Section 3.5: Materials & Tiles Palette (every tile named with location) */}
       <MaterialsShowcase onSelectRoom={onSelectRoom} />
+
+      {/* Section 3.6: Day-to-Dusk Lighting Study */}
+      <DayToDuskAtmosphere />
+
+      {/* Section 3.7: Location & Connectivity */}
+      <LocationAndLifestyle />
+
+      {/* Section 3.8: Frequently Asked Questions */}
+      <ResidenceFAQ />
 
       {/* Section 4: Private Enquiry Form (custom glass validation + confirmation modal) */}
       <section
