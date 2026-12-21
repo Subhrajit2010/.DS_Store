@@ -26,7 +26,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Flamed matte · Outdoor slip-resistant",
     location: "Entrance Pathway & Steps",
     roomId: "entrance",
-    image: "/materials/anthracite-slate.png",
+    image: "/materials/anthracite-slate.jpg",
   },
   {
     id: "crema-marfil-marble",
@@ -36,17 +36,17 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "High-gloss polished · Large format",
     location: "Grand Living Room & Atrium",
     roomId: "living-room",
-    image: "/materials/crema-marfil-marble.png",
+    image: "/materials/crema-marfil-marble.jpg",
   },
   {
     id: "oak-herringbone",
     index: "03",
-    name: "European Oak Herringbone",
+    name: "European Oak Plank",
     type: "Timber",
-    finish: "Brushed satin · Engineered parquet",
+    finish: "Brushed satin · Engineered hardwood",
     location: "Lounge & Fireplace Room",
     roomId: "living-room",
-    image: "/materials/oak-herringbone.png",
+    image: "/materials/oak-herringbone.jpg",
   },
   {
     id: "pietra-grey-slab",
@@ -56,17 +56,17 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Honed satin · White calcite veining",
     location: "Kitchen Island & Countertops",
     roomId: "kitchen",
-    image: "/materials/pietra-grey-slab.png",
+    image: "/materials/pietra-grey-slab.jpg",
   },
   {
     id: "honed-travertine",
     index: "05",
-    name: "Honed Travertine Limestone",
-    type: "Stone",
-    finish: "Velvet matte · Seamless joints",
-    location: "Kitchen Floor & Threshold",
+    name: "Smoked Ash Wide Plank",
+    type: "Timber",
+    finish: "Velvet matte · Seamless tongue & groove",
+    location: "Kitchen & Transition Suite",
     roomId: "kitchen",
-    image: "/materials/honed-travertine.png",
+    image: "/materials/honed-travertine.jpg",
   },
   {
     id: "honey-oak-plank",
@@ -76,7 +76,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Natural oil matte · Wide board",
     location: "Dining Gallery & Bedroom Suite",
     roomId: "dining",
-    image: "/materials/honey-oak-plank.png",
+    image: "/materials/honey-oak-plank.jpg",
   },
   {
     id: "nero-marquina-tile",
@@ -96,7 +96,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Textured grip · Weatherproof",
     location: "Infinity Pool Terrace & Garden",
     roomId: "garden",
-    image: "/materials/basalt-deck-paver.png",
+    image: "/materials/basalt-deck-paver.jpg",
   },
 ];
 
@@ -133,7 +133,7 @@ export default function MaterialsShowcase({
         </p>
       </div>
 
-      {/* Symmetrical 2x4 (phone) / 4x2 (desktop) Swatch Grid */}
+      {/* Symmetrical 2x4 (phone) / 4x2 (desktop) Studio Swatch Grid */}
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {MATERIAL_TILES.map((tile) => (
           <button
@@ -142,20 +142,37 @@ export default function MaterialsShowcase({
             onClick={() => handleJump(tile.roomId)}
             className="group overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.035] to-white/[0.015] text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] hover:border-amber-100/35 hover:shadow-[0_18px_45px_rgba(253,230,138,0.1)]"
           >
-            {/* Swatch Photo */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-black">
+            {/* Bespoke Dark Obsidian & Warm Champagne Studio Backdrop */}
+            <div
+              className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-4 sm:p-5"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 42%, #231e16 0%, #100f0d 62%, #080808 100%)",
+              }}
+            >
+              {/* Soft studio spotlight sheen */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-500 group-hover:opacity-75"
+                style={{
+                  background:
+                    "radial-gradient(circle at 50% 28%, rgba(253,230,138,0.18) 0%, rgba(253,230,138,0) 65%)",
+                }}
+              />
+
+              {/* Cropped pure tile / plank sample with realistic studio shadow */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tile.image}
                 alt={tile.name}
                 loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                className="relative z-10 max-h-full max-w-full rounded-[3px] object-contain shadow-[0_14px_28px_rgba(0,0,0,0.85),0_2px_6px_rgba(0,0,0,0.6)] ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/15" />
-              <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/45 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]">
+
+              <span className="absolute left-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]">
                 {tile.index}
               </span>
-              <span className="absolute right-2.5 top-2.5 rounded-full border border-white/15 bg-black/45 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.2em] text-white/85 backdrop-blur-md sm:right-3 sm:top-3 sm:text-[8px]">
+              <span className="absolute right-2.5 top-2.5 z-20 rounded-full border border-white/12 bg-black/55 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.2em] text-white/80 backdrop-blur-md sm:right-3 sm:top-3 sm:text-[8px]">
                 {tile.type}
               </span>
             </div>
