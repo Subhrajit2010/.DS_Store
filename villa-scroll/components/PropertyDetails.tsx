@@ -201,7 +201,7 @@ export default function PropertyDetails({
       />
 
       {/* Section 1: Architectural Statement & Key Metrics */}
-      <section className="relative mx-auto max-w-6xl overflow-hidden px-6 pb-20 pt-14 sm:px-10 sm:pb-28 sm:pt-20">
+      <section className="relative mx-auto max-w-6xl overflow-x-clip px-6 pb-16 pt-14 sm:px-10 sm:pb-24 sm:pt-20">
         {/* Subtle ambient champagne light behind the Residence statement */}
         <div
           aria-hidden="true"
@@ -307,7 +307,7 @@ export default function PropertyDetails({
       {/* Section 4: Private Enquiry Form (custom glass validation + confirmation modal) */}
       <section
         id="contact"
-        className="relative mx-auto max-w-3xl border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28"
+        className="relative mx-auto max-w-3xl scroll-mt-24 border-t border-white/10 px-6 py-20 sm:px-10 sm:py-28"
       >
         <div
           aria-hidden="true"
