@@ -28,7 +28,7 @@ const CHORD_SEQUENCE: { pad: number[]; melody: number[] }[] = [
 ];
 
 const CHORD_DURATION_SEC = 8.0;
-const TARGET_VOLUME = 0.14;
+const TARGET_VOLUME = 0.68;
 
 export default function AmbientSoundToggle() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -58,8 +58,8 @@ export default function AmbientSoundToggle() {
 
       const noteGain = ctx.createGain();
       noteGain.gain.setValueAtTime(0.0001, start);
-      noteGain.gain.linearRampToValueAtTime(0.11, start + 0.08);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 3.2);
+      noteGain.gain.linearRampToValueAtTime(0.38, start + 0.06);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, start + 3.4);
 
       osc.connect(noteGain);
       overtoneGain.connect(noteGain);
@@ -79,7 +79,7 @@ export default function AmbientSoundToggle() {
       chordIdxRef.current += 1;
 
       const now = ctx.currentTime;
-      const fadeIn = 2.4;
+      const fadeIn = 0.85;
       const sustain = CHORD_DURATION_SEC;
       const fadeOut = 3.0;
 
@@ -87,10 +87,10 @@ export default function AmbientSoundToggle() {
       const chordGain = ctx.createGain();
       chordGain.gain.setValueAtTime(0.0001, now);
       chordGain.gain.linearRampToValueAtTime(
-        0.24 / entry.pad.length,
+        0.42 / entry.pad.length,
         now + fadeIn
       );
-      chordGain.gain.setValueAtTime(0.24 / entry.pad.length, now + sustain);
+      chordGain.gain.setValueAtTime(0.42 / entry.pad.length, now + sustain);
       chordGain.gain.exponentialRampToValueAtTime(
         0.0001,
         now + sustain + fadeOut
@@ -122,7 +122,7 @@ export default function AmbientSoundToggle() {
 
       // Soft felt-piano / glass-harp notes spaced gently across the bar
       entry.melody.forEach((freq, i) => {
-        playMelodyNote(ctx, melodyDest, freq, 0.9 + i * 1.75);
+        playMelodyNote(ctx, melodyDest, freq, 0.1 + i * 1.8);
       });
     },
     [playMelodyNote]
@@ -223,7 +223,7 @@ export default function AmbientSoundToggle() {
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-    master.gain.linearRampToValueAtTime(TARGET_VOLUME, now + 1.5);
+    master.gain.linearRampToValueAtTime(TARGET_VOLUME, now + 0.55);
     setIsPlaying(true);
   }, [initAudioGraph, playChord]);
 
