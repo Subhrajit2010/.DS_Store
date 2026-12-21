@@ -1,16 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { INTERIOR_CHAPTERS, type InteriorChapter } from "./InteriorOverlays";
 
 export interface MaterialsShowcaseProps {
   onSelectRoom?: (chapter: InteriorChapter) => void;
 }
 
+type MaterialType = "Stone" | "Marble" | "Timber";
+type FilterOption = "All" | MaterialType;
+
 interface MaterialTile {
   id: string;
   index: string;
   name: string;
-  type: "Stone" | "Marble" | "Timber";
+  type: MaterialType;
   finish: string;
   location: string;
   roomId: string;
@@ -100,9 +104,18 @@ const MATERIAL_TILES: MaterialTile[] = [
   },
 ];
 
+const FILTERS: FilterOption[] = ["All", "Marble", "Stone", "Timber"];
+
 export default function MaterialsShowcase({
   onSelectRoom,
 }: MaterialsShowcaseProps) {
+  const [activeFilter, setActiveFilter] = useState<FilterOption>("All");
+
+  const visibleTiles =
+    activeFilter === "All"
+      ? MATERIAL_TILES
+      : MATERIAL_TILES.filter((tile) => tile.type === activeFilter);
+
   const handleJump = (roomId: string) => {
     const chapter = INTERIOR_CHAPTERS.find((c) => c.id === roomId);
     if (chapter) {
@@ -114,36 +127,87 @@ export default function MaterialsShowcase({
     <section
       id="materials"
       aria-label="Materials and tile palette"
-      className="mx-auto max-w-6xl scroll-mt-24 border-t border-white/10 px-4 py-16 sm:px-10 sm:py-24"
+      className="relative mx-auto max-w-6xl scroll-mt-24 overflow-x-clip border-t border-white/10 px-4 py-16 sm:px-10 sm:py-24"
     >
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      {/* Subtle ambient champagne glow behind the gallery */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-24 h-72 w-[48rem] -translate-x-1/2 rounded-full opacity-20"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(253,230,138,0.22) 0%, rgba(253,230,138,0) 70%)",
+        }}
+      />
+
+      {/* Header + Interactive Category Filter Pills */}
+      <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div>
           <div className="flex items-center gap-3">
-            <span className="h-px w-7 bg-amber-100/50" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-amber-100/75">
+            <span className="h-px w-7 bg-amber-100/55" />
+            <p className="font-mono text-[10px] uppercase tracking-[0.32em] text-amber-100/80">
               Materials & Tiles
             </p>
           </div>
           <h3 className="mt-3 text-2xl font-light tracking-tight text-white sm:text-4xl">
             Every surface, named & placed
           </h3>
+          <p className="mt-2 text-xs text-white/50 sm:text-[13px]">
+            Curated natural stone, veined marble, and engineered timber — tap any
+            sample to jump straight to its location.
+          </p>
         </div>
-        <p className="text-[10px] uppercase tracking-[0.22em] text-white/45">
-          Tap any tile to visit its location
-        </p>
+
+        {/* Filter Pills */}
+        <div
+          role="tablist"
+          aria-label="Filter materials by type"
+          className="flex flex-wrap items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] p-1 backdrop-blur-md"
+        >
+          {FILTERS.map((filter) => {
+            const count =
+              filter === "All"
+                ? MATERIAL_TILES.length
+                : MATERIAL_TILES.filter((t) => t.type === filter).length;
+            const selected = activeFilter === filter;
+
+            return (
+              <button
+                key={filter}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveFilter(filter)}
+                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[10px] uppercase tracking-[0.2em] transition-all duration-300 ${
+                  selected
+                    ? "bg-amber-100 font-medium text-[#090909] shadow-[0_4px_16px_rgba(253,230,138,0.28)]"
+                    : "text-white/65 hover:text-white"
+                }`}
+              >
+                <span>{filter}</span>
+                <span
+                  className={`font-mono text-[9px] ${
+                    selected ? "text-black/60" : "text-white/35"
+                  }`}
+                >
+                  0{count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Uniform Full-Bleed Edge-to-Edge Material Swatch Grid */}
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {MATERIAL_TILES.map((tile) => (
+      {/* Uniform Full-Bleed Luxury Swatch Grid */}
+      <div className="relative mt-10 grid grid-cols-2 gap-3.5 sm:gap-5 lg:grid-cols-4">
+        {visibleTiles.map((tile) => (
           <button
             key={tile.id}
             type="button"
             onClick={() => handleJump(tile.roomId)}
-            className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] text-left shadow-[0_8px_28px_rgba(0,0,0,0.4)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-100/40 hover:shadow-[0_20px_48px_rgba(253,230,138,0.12)]"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#121212] to-[#0a0a0a] text-left shadow-[0_10px_30px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/[0.04] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-100/45 hover:shadow-[0_22px_50px_rgba(253,230,138,0.14)]"
           >
             {/* Full-bleed edge-to-edge pure stone / marble / timber texture */}
-            <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#111]">
+            <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#141414]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tile.image}
@@ -152,13 +216,18 @@ export default function MaterialsShowcase({
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
 
-              {/* Subtle architectural lighting vignette so badges pop cleanly */}
+              {/* Delicate top-only scrim so natural grain & marble veins shine clearly */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-black/35"
+                className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/45 to-transparent"
+              />
+              {/* Subtle champagne glint sweep on hover */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#121212]/45 to-transparent"
               />
 
-              {/* Top pill badges */}
+              {/* Crisp floating index & category badges */}
               <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]">
                 {tile.index}
               </span>
@@ -167,10 +236,10 @@ export default function MaterialsShowcase({
               </span>
             </div>
 
-            {/* Clean Uniform Metadata Footer */}
+            {/* Clean Architectural Metadata Body */}
             <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
               <div>
-                <h4 className="text-[13px] font-light leading-snug tracking-tight text-white sm:text-[15px]">
+                <h4 className="text-[13px] font-light leading-snug tracking-tight text-white transition-colors duration-300 group-hover:text-amber-50 sm:text-[15px]">
                   {tile.name}
                 </h4>
                 <p className="mt-1 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
@@ -178,16 +247,15 @@ export default function MaterialsShowcase({
                 </p>
               </div>
 
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 sm:mt-3.5 sm:pt-3">
-                <div className="min-w-0">
-                  <p className="text-[7.5px] uppercase tracking-[0.22em] text-amber-100/70 sm:text-[8px]">
-                    Location
-                  </p>
-                  <p className="mt-0.5 truncate text-[10px] text-white/85 sm:text-[11px]">
+              {/* Refined Location Chip */}
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-white/[0.07] bg-white/[0.03] px-2.5 py-2 transition-colors duration-300 group-hover:border-amber-100/25 group-hover:bg-amber-100/[0.06] sm:mt-3.5 sm:px-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-100/65 transition-shadow duration-300 group-hover:bg-amber-100 group-hover:shadow-[0_0_8px_rgba(253,230,138,0.9)]" />
+                  <p className="truncate text-[10px] text-white/80 sm:text-[11px]">
                     {tile.location}
                   </p>
                 </div>
-                <span className="shrink-0 text-[10px] text-amber-100/80 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
+                <span className="shrink-0 text-[10px] text-amber-100/80 transition-transform duration-300 group-hover:translate-x-0.5">
                   →
                 </span>
               </div>
