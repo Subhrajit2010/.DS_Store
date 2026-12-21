@@ -26,7 +26,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Flamed matte · Outdoor slip-resistant",
     location: "Entrance Pathway & Steps",
     roomId: "entrance",
-    image: "/materials/anthracite-slate.jpg",
+    image: "/materials/anthracite-slate.jpg?v=3",
   },
   {
     id: "crema-marfil-marble",
@@ -36,7 +36,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "High-gloss polished · Large format",
     location: "Grand Living Room & Atrium",
     roomId: "living-room",
-    image: "/materials/crema-marfil-marble.jpg",
+    image: "/materials/crema-marfil-marble.jpg?v=3",
   },
   {
     id: "oak-herringbone",
@@ -46,7 +46,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Brushed satin · Engineered hardwood",
     location: "Lounge & Fireplace Room",
     roomId: "living-room",
-    image: "/materials/oak-herringbone.jpg",
+    image: "/materials/oak-herringbone.jpg?v=3",
   },
   {
     id: "pietra-grey-slab",
@@ -56,7 +56,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Honed satin · White calcite veining",
     location: "Kitchen Island & Countertops",
     roomId: "kitchen",
-    image: "/materials/pietra-grey-slab.jpg",
+    image: "/materials/pietra-grey-slab.jpg?v=3",
   },
   {
     id: "honed-travertine",
@@ -66,7 +66,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Velvet matte · Seamless tongue & groove",
     location: "Kitchen & Transition Suite",
     roomId: "kitchen",
-    image: "/materials/honed-travertine.jpg",
+    image: "/materials/honed-travertine.jpg?v=3",
   },
   {
     id: "honey-oak-plank",
@@ -76,7 +76,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Natural oil matte · Wide board",
     location: "Dining Gallery & Bedroom Suite",
     roomId: "dining",
-    image: "/materials/honey-oak-plank.jpg",
+    image: "/materials/honey-oak-plank.jpg?v=3",
   },
   {
     id: "nero-marquina-tile",
@@ -86,7 +86,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Low-sheen honed · Spa wet-grade",
     location: "Bathroom Spa & Soaking Zone",
     roomId: "bathroom",
-    image: "/materials/nero-marquina-marble-v2.jpg",
+    image: "/materials/nero-marquina-marble-v2.jpg?v=3",
   },
   {
     id: "basalt-deck-paver",
@@ -96,7 +96,7 @@ const MATERIAL_TILES: MaterialTile[] = [
     finish: "Textured grip · Weatherproof",
     location: "Infinity Pool Terrace & Garden",
     roomId: "garden",
-    image: "/materials/basalt-deck-paver.jpg",
+    image: "/materials/basalt-deck-paver.jpg?v=3",
   },
 ];
 
@@ -133,69 +133,61 @@ export default function MaterialsShowcase({
         </p>
       </div>
 
-      {/* Symmetrical 2x4 (phone) / 4x2 (desktop) Studio Swatch Grid */}
+      {/* Uniform Full-Bleed Edge-to-Edge Material Swatch Grid */}
       <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {MATERIAL_TILES.map((tile) => (
           <button
             key={tile.id}
             type="button"
             onClick={() => handleJump(tile.roomId)}
-            className="group overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.035] to-white/[0.015] text-left transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] hover:border-amber-100/35 hover:shadow-[0_18px_45px_rgba(253,230,138,0.1)]"
+            className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d0d] text-left shadow-[0_8px_28px_rgba(0,0,0,0.4)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-amber-100/40 hover:shadow-[0_20px_48px_rgba(253,230,138,0.12)]"
           >
-            {/* Bespoke Dark Obsidian & Warm Champagne Studio Backdrop */}
-            <div
-              className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden p-4 sm:p-5"
-              style={{
-                background:
-                  "radial-gradient(ellipse at 50% 42%, #231e16 0%, #100f0d 62%, #080808 100%)",
-              }}
-            >
-              {/* Soft studio spotlight sheen */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-500 group-hover:opacity-75"
-                style={{
-                  background:
-                    "radial-gradient(circle at 50% 28%, rgba(253,230,138,0.18) 0%, rgba(253,230,138,0) 65%)",
-                }}
-              />
-
-              {/* Cropped pure tile / plank sample with realistic studio shadow */}
+            {/* Full-bleed edge-to-edge pure stone / marble / timber texture */}
+            <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#111]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={tile.image}
                 alt={tile.name}
                 loading="lazy"
-                className="relative z-10 max-h-full max-w-full rounded-[3px] object-contain shadow-[0_14px_28px_rgba(0,0,0,0.85),0_2px_6px_rgba(0,0,0,0.6)] ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               />
 
-              <span className="absolute left-2.5 top-2.5 z-20 rounded-full border border-white/15 bg-black/55 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]">
+              {/* Subtle architectural lighting vignette so badges pop cleanly */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d0d0d]/85 via-transparent to-black/35"
+              />
+
+              {/* Top pill badges */}
+              <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/50 px-2 py-0.5 font-mono text-[8px] tracking-[0.2em] text-amber-100 backdrop-blur-md sm:left-3 sm:top-3 sm:px-2.5 sm:text-[9px]">
                 {tile.index}
               </span>
-              <span className="absolute right-2.5 top-2.5 z-20 rounded-full border border-white/12 bg-black/55 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.2em] text-white/80 backdrop-blur-md sm:right-3 sm:top-3 sm:text-[8px]">
+              <span className="absolute right-2.5 top-2.5 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[7.5px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-md sm:right-3 sm:top-3 sm:text-[8px]">
                 {tile.type}
               </span>
             </div>
 
-            {/* Name, Finish & Location */}
-            <div className="p-3 sm:p-4">
-              <h4 className="text-[13px] font-light leading-snug tracking-tight text-white sm:text-base">
-                {tile.name}
-              </h4>
-              <p className="mt-1 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
-                {tile.finish}
-              </p>
+            {/* Clean Uniform Metadata Footer */}
+            <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
+              <div>
+                <h4 className="text-[13px] font-light leading-snug tracking-tight text-white sm:text-[15px]">
+                  {tile.name}
+                </h4>
+                <p className="mt-1 text-[9px] leading-relaxed text-white/45 sm:text-[10px]">
+                  {tile.finish}
+                </p>
+              </div>
 
-              <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 sm:mt-3 sm:pt-3">
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-2.5 sm:mt-3.5 sm:pt-3">
                 <div className="min-w-0">
-                  <p className="text-[7.5px] uppercase tracking-[0.22em] text-amber-100/65 sm:text-[8px]">
+                  <p className="text-[7.5px] uppercase tracking-[0.22em] text-amber-100/70 sm:text-[8px]">
                     Location
                   </p>
                   <p className="mt-0.5 truncate text-[10px] text-white/85 sm:text-[11px]">
                     {tile.location}
                   </p>
                 </div>
-                <span className="shrink-0 text-[10px] text-amber-100/75 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
+                <span className="shrink-0 text-[10px] text-amber-100/80 opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100">
                   →
                 </span>
               </div>
